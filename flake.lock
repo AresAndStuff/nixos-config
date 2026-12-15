@@ -66,11 +66,11 @@
     "mysecrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1792598052,
-        "narHash": "sha256-BHHReuTawVkdBmuKrEJpoqjGT07M3fN8H45zkihGy0Y=",
+        "lastModified": 1794704267,
+        "narHash": "sha256-CejuonRGNi40GuMN0kTaqyv5UaA4GDpYKJRl6tb3c7E=",
         "ref": "refs/heads/main",
-        "rev": "95e891c80c1d44f77cb5eaa539934702b2f45132",
-        "revCount": 11,
+        "rev": "f629e4b37f6d98d09382d41f30cae538b25ba3cf",
+        "revCount": 12,
         "type": "git",
         "url": "file:///home/ado/nix-secrets"
       },
