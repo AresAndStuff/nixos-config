@@ -10,6 +10,12 @@ let
     ];
     text = builtins.readFile ./scripts/playpause.sh;
   };
+
+  # Noctalia's IPC (noctalia.nix)
+  noctalia = cmd: "noctalia msg ${cmd}";
+
+  # Bar, panels, notifications and OSD, for the layer rules below
+  noctaliaLayers = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$";
 in
 {
   wayland.windowManager.hyprland = {
@@ -20,7 +26,7 @@ in
 
     settings = {
       exec-once = [
-        "nm-applet --indicator"
+        "uwsm app -- noctalia"
         "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init"
       ];
 
@@ -50,12 +56,17 @@ in
 
       bind = [
         "SUPER, T, exec, alacritty"
-        "SUPER, Space, exec, pkill wofi || wofi"
+        "SUPER, Space, exec, ${noctalia "panel-toggle launcher"}"
+        "SUPER, A, exec, ${noctalia "panel-toggle control-center"}"
+        "SUPER SHIFT, V, exec, ${noctalia "panel-toggle clipboard"}"
+        "SUPER, W, exec, ${noctalia "panel-toggle wallpaper"}"
+        "SUPER, Escape, exec, ${noctalia "panel-toggle session"}"
+        "SUPER, comma, exec, ${noctalia "settings-toggle"}"
         "SUPER, Q, killactive,"
         "SUPER, F, togglefloating,"
         "SUPER, M, exec, uwsm stop"
         "SUPER, V, layoutmsg, togglesplit"
-        "SUPER, L, exec, hyprlock"
+        "SUPER, L, exec, ${noctalia "session lock"}"
         "SUPER, E, exec, thunar"
 
         "SUPER, left, movefocus, l"
@@ -78,6 +89,10 @@ in
         "SUPER, Tab, cyclenext,"
         "SUPER, Tab, bringactivetotop,"
 
+        # Window switcher: hold Alt, tap Tab
+        "ALT, Tab, exec, ${noctalia "window-switcher hold"}"
+        "ALT SHIFT, Tab, exec, ${noctalia "window-switcher hold reverse"}"
+
         "SUPER, S, exec, grim -g \"$(slurp)\" - | tee ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png | wl-copy && notify-send 'Region captured' -t 1000"
         "SUPER SHIFT, S, exec, grim - | tee ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png | wl-copy && notify-send 'Screen captured' -t 1000"
       ];
@@ -87,9 +102,10 @@ in
         "SUPER, mouse:273, resizewindow"
       ];
 
+      # through Noctalia, so the volume OSD shows
       bindel = [
-        ", XF86AudioRaiseVolume, exec, wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"
-        ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+        ", XF86AudioRaiseVolume, exec, ${noctalia "volume-up"}"
+        ", XF86AudioLowerVolume, exec, ${noctalia "volume-down"}"
       ];
 
       bindl = [
@@ -103,6 +119,12 @@ in
     extraConfig = ''
       windowrule = match:class ^(steam)$, match:title ^$, stay_focused on
       windowrule = match:class ^(steam_app_\d+)$, no_blur on
+
+      # Noctalia animates its own surfaces; Hyprland's layer animations on
+      # top of that make panels tear when reopened while closing
+      layerrule = match:namespace ${noctaliaLayers}, no_anim on
+      layerrule = match:namespace ${noctaliaLayers}, blur on, blur_popups on, ignore_alpha 0.5
+      windowrule = match:class ^(dev\.noctalia\.Noctalia)$, float on
     '';
   };
 

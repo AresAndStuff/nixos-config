@@ -21,6 +21,11 @@
 
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
 
+    # Desktop shell (desktop host). The cachix branch only moves to commits
+    # that are already in noctalia.cachix.org; no `follows`, or the cache
+    # stops matching.
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+
     mysecrets = {
       # git+file only sees committed files: commit new .age files in the
       # secrets repo first, then run `nix flake update mysecrets`.

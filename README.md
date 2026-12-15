@@ -31,7 +31,7 @@ modules/home/
   default.nix                 shared by both graphical hosts: CLI, tmux, dev tools, LibreWolf, Obsidian, apps
   theme.nix                   colors and font, available to every home module as `theme`
   desktops/gnome.nix          dconf settings
-  desktops/hyprland/          Hyprland, waybar, wofi, hyprlock, hypridle, hyprpaper, swaync, GTK
+  desktops/hyprland/          Hyprland, Noctalia (bar, launcher, notifications, lock, idle, wallpaper), GTK
   music/                      mpd + rmpc (YouTube search via rmpc-discover)
 ```
 
@@ -158,18 +158,36 @@ Flatpaks are managed with [nix-flatpak](https://github.com/gmodena/nix-flatpak) 
 | Keys | Action |
 |---|---|
 | `Super+T` | terminal (Alacritty) |
-| `Super+Space` | app launcher (wofi) |
+| `Super+Space` | app launcher (Noctalia) |
+| `Super+A` | control center |
+| `Super+Shift+V` | clipboard history |
+| `Super+W` | wallpaper picker |
+| `Super+Escape` | session menu (lock, suspend, reboot, …) |
+| `Super+,` | Noctalia settings |
+| `Alt+Tab` | window switcher |
 | `Super+Q` | close window |
 | `Super+F` | toggle floating |
 | `Super+V` | toggle split direction |
-| `Super+L` | lock screen (hyprlock) |
+| `Super+L` | lock screen (Noctalia) |
 | `Super+E` | file manager (Thunar) |
 | `Super+M` | log out |
 | `Super+1…5` / `Super+Shift+1…5` | switch to / move window to workspace |
 | `Super+S` / `Super+Shift+S` | screenshot region / whole screen, to file and clipboard |
 | Mute key | pause what's playing, press again to resume it |
 
-After 30 minutes without input the desktop suspends (hypridle) and wakes up to the lock screen.
+After 30 minutes without input the desktop suspends and wakes up to the lock screen.
+
+### Noctalia
+
+`modules/home/desktops/hyprland/noctalia.nix` is the shell: bar, launcher, notifications,
+control center, OSD, lock screen, wallpaper, idle and the polkit prompt. Hyprland starts it
+(`exec-once`); the keybinds are in `hyprland.nix` and call `noctalia msg …`.
+
+- The Nix settings become `~/.config/noctalia/config.toml` and are validated at build time.
+- The Settings window (`Super+,`) writes `~/.local/state/noctalia/settings.toml`, which wins
+  over the Nix file. Keep what should last in `noctalia.nix`;
+  `noctalia config export full` prints the merged result.
+- To debug, quit it (`pkill noctalia`) and run `noctalia` in a terminal to see its log.
 
 ## Adding a host
 

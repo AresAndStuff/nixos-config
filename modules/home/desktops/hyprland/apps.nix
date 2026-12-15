@@ -16,7 +16,6 @@
     gnome-text-editor
   ];
 
-  services.hyprpolkitagent.enable = true;
   programs.zathura.enable = true;
   programs.btop = {
     enable = true;

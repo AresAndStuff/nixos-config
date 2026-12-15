@@ -12,6 +12,7 @@
   services.xserver.enable = true;
   services.xserver.excludePackages = [ pkgs.xterm ];
   services.udisks2.enable = true;
+  services.upower.enable = true; # battery levels of Bluetooth devices in Noctalia
   services.blueman.enable = true;
   services.displayManager.sddm = {
     enable = true;
@@ -20,10 +21,18 @@
     theme = "catppuccin-mocha-rosewater";
   };
 
-  security.pam.services.hyprlock = { };
   security.pam.services.sddm.kwallet = {
     enable = true;
     package = pkgs.kdePackages.kwallet-pam;
+  };
+
+  # Prebuilt Noctalia (flake input noctalia/cachix). The first rebuild only
+  # knows the cache after this is active; until then it builds from source.
+  nix.settings = {
+    extra-substituters = [ "https://noctalia.cachix.org" ];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    ];
   };
 
   programs.thunar = {
