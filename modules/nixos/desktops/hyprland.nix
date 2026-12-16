@@ -13,7 +13,6 @@
   services.xserver.excludePackages = [ pkgs.xterm ];
   services.udisks2.enable = true;
   services.upower.enable = true; # battery levels of Bluetooth devices in Noctalia
-  services.blueman.enable = true;
   services.displayManager.sddm = {
     enable = true;
     wayland.enable = true;
