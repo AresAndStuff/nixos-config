@@ -7,5 +7,6 @@
     ./hyprland.nix
     ./noctalia.nix
     ./luciole.nix
+    ./noctalia-apps.nix
   ];
 }

@@ -67,10 +67,12 @@ in
   programs.dconf.enable = true;
   services.gvfs.enable = true;
 
+  # Qt apps take their colours from Noctalia through qt5ct/qt6ct (settings in
+  # home/desktops/hyprland/noctalia-apps.nix); Qt 6 apps read qt6ct under
+  # this name too
   qt = {
     enable = true;
-    platformTheme = "gnome";
-    style = "adwaita-dark";
+    platformTheme = "qt5ct";
   };
 
   xdg.portal = {

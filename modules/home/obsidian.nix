@@ -130,7 +130,7 @@ in
           vimMode = false;
           showLineNumber = true;
         };
-        appearance.theme = "obsidian";
+        appearance.theme = "system"; # dark/light follows Noctalia
       };
     };
   };

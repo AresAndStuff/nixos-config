@@ -1,6 +1,17 @@
 { lib, ... }:
 
 let
+  # fzf --color value, for the tmux-sessionizer and rmpc-discover pickers
+  fzfColors = lib.concatStringsSep "," [
+    "bg:${colors.bg}"
+    "fg:${colors.text}"
+    "hl:${colors.accent}"
+    "header:${colors.subtext}"
+    "bg+:${colors.surface}"
+    "fg+:${colors.text}"
+    "marker:${colors.accent}"
+  ];
+
   colors = {
     bg = "#1a1a1a";
     surface = "#222222";
@@ -19,16 +30,10 @@ in
       font = "JetBrainsMono Nerd Font";
       withAlpha = color: aa: "rgba(${lib.removePrefix "#" color}${aa})";
 
-      # fzf --color value, for the tmux-sessionizer and rmpc-discover pickers
-      fzfColors = lib.concatStringsSep "," [
-        "bg:${colors.bg}"
-        "fg:${colors.text}"
-        "hl:${colors.accent}"
-        "header:${colors.subtext}"
-        "bg+:${colors.surface}"
-        "fg+:${colors.text}"
-        "marker:${colors.accent}"
-      ];
+      inherit fzfColors;
+      # The same, read when the picker starts: Noctalia's colours on the
+      # desktop (noctalia-apps.nix writes the file), fzfColors elsewhere
+      fzfColorsRuntime = ''$(cat "$HOME/.config/fzf/noctalia-colors" 2>/dev/null || echo '${fzfColors}')'';
     };
   };
 }

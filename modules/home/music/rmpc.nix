@@ -28,7 +28,7 @@ let
               --header="Space/Tab = select | Enter = stream | Alt+Enter = download" \
               --bind="space:toggle+down" \
               --layout=reverse --border=rounded \
-              --color="${theme.fzfColors}" \
+              --color="${theme.fzfColorsRuntime}" \
               --expect=alt-enter \
         || true
       )
@@ -72,7 +72,8 @@ in
       (
         address: "${config.xdg.dataHome}/mpd/socket",
         cache_dir: "${ytCache}",
-        theme: "nix",
+        # "noctalia": written by Noctalia from themes/nix.ron (noctalia-apps.nix)
+        theme: "noctalia",
         volume_step: 5,
         max_fps: 60,
         scrolloff: 4,

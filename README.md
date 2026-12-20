@@ -188,6 +188,13 @@ control center, OSD, lock screen, wallpaper, idle and the polkit prompt. Hyprlan
   over the Nix file. Keep what should last in `noctalia.nix`;
   `noctalia config export full` prints the merged result.
 - To debug, quit it (`pkill noctalia`) and run `noctalia` in a terminal to see its log.
+- **App colours** (`noctalia-apps.nix`): Noctalia rewrites a small colour file per app whenever
+  the palette changes. Built in: Luciole, Alacritty (and with it every terminal program),
+  btop, GTK 3/4, Qt (via qt5ct/qt6ct), Hyprland borders. Community: bat, eza, Zathura,
+  Obsidian, GNOME Text Editor, Prism Launcher, VSCodium, Ungoogled Chromium. Own: tmux,
+  the fzf pickers, rmpc, LibreWolf's window. The includes live in Nix, because Home Manager's
+  files are read-only. After installing or first running one of these apps:
+  `noctalia msg templates-apply`.
 - **Luciole** (`luciole.nix`) is the file manager and the Open/Save dialog for other apps
   (portal in `modules/nixos/desktops/hyprland.nix`). Noctalia writes its colours.
 - **Noctalia Greeter** is the login screen (greetd, set up in `modules/nixos/desktops/hyprland.nix`).

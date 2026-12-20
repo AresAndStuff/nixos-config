@@ -59,8 +59,9 @@ let
   mkUserChrome = bg: ''
     :root {
       color-scheme: dark;
-      --pfl-bg: ${bg};
-      --pfl-fg: ${theme.text};
+      /* from noctalia.css when Noctalia wrote it (desktop), else theme.nix */
+      --pfl-bg: var(--noctalia-bg, ${bg});
+      --pfl-fg: var(--noctalia-fg, ${theme.text});
       --pfl-1: color-mix(in srgb, var(--pfl-fg) 8%, transparent);
       --pfl-2: color-mix(in srgb, var(--pfl-fg) 14%, transparent);
       --pfl-3: color-mix(in srgb, var(--pfl-fg) 40%, transparent);
@@ -145,7 +146,7 @@ let
   mkUserContent = bg: ''
     @-moz-document url("about:blank"), url("about:newtab"),
                    url("about:home"), url("about:privatebrowsing") {
-      :root { background-color: ${bg} !important; }
+      :root { background-color: var(--noctalia-bg, ${bg}) !important; }
     }
   '';
 

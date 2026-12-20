@@ -58,13 +58,7 @@
         # Colors generated from the wallpaper. For the old black bar, add
         # pure_black_dark = true; for a fixed palette use source = "builtin".
         source = "wallpaper";
-
-        # Noctalia's colours for the rest of the family: Luciole reads
-        # ~/.config/luciole/colors.toml, which this keeps up to date
-        templates = {
-          enable_builtin_templates = true;
-          builtin_ids = [ "luciole" ];
-        };
+        # which apps follow these colours: noctalia-apps.nix
       };
 
       wallpaper = {

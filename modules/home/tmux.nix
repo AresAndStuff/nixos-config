@@ -25,7 +25,7 @@ let
             zoxide query -l 2>/dev/null || true
           } | awk '!seen[$0]++' \
             | fzf --prompt="session > " --layout=reverse --border=rounded \
-                  --color="${theme.fzfColors}"
+                  --color="${theme.fzfColorsRuntime}"
         ) || true
       fi
 
