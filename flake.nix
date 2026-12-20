@@ -26,6 +26,11 @@
     # stops matching.
     noctalia.url = "github:noctalia-dev/noctalia/cachix";
 
+    # Noctalia's file manager and login screen (desktop host), on their
+    # cachix branches for the same reason
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
+
     mysecrets = {
       # git+file only sees committed files: commit new .age files in the
       # secrets repo first, then run `nix flake update mysecrets`.

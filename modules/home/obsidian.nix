@@ -87,10 +87,10 @@ let
   # The LanguageTool server from modules/nixos/workstation/languagetool.nix
   languagetoolUrl = "http://${lib.head osConfig.systemd.sockets.languagetool-proxy.listenStreams}";
 
-  # SDDM unlocks KWallet at login on the desktop, but Electron
+  # The greeter (greetd) unlocks KWallet at login on the desktop, but Electron
   # doesn't recognise Hyprland, so the store has to be named there.
   # Electron finds GNOME Keyring by itself.
-  usesKwallet = osConfig.security.pam.services.sddm.kwallet.enable or false;
+  usesKwallet = osConfig.security.pam.services.greetd.kwallet.enable or false;
 in
 {
   programs.obsidian = {

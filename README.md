@@ -4,7 +4,7 @@ NixOS and Home Manager configuration for three machines, as a single flake on Ni
 
 | Host | Flake output | What it is |
 |---|---|---|
-| desktop | `nix-desktop` | Hyprland (UWSM, SDDM), NVIDIA open driver, Steam/gaming, mpd + rmpc |
+| desktop | `nix-desktop` | Hyprland (UWSM, Noctalia Greeter), NVIDIA open driver, Steam/gaming, mpd + rmpc |
 | laptop | `nix-laptop` | GNOME (GDM), NVIDIA proprietary driver, WireGuard client for the home server |
 | hs | `nix-hs` | Headless home server: Jellyfin, *arrs, qBittorrent over Proton VPN, Seerr, Beszel, Homepage, Vaultwarden; SSH, WireGuard, DynDNS, fail2ban; 4 TB USB disk at `/srv/data` |
 
@@ -31,7 +31,7 @@ modules/home/
   default.nix                 shared by both graphical hosts: CLI, tmux, dev tools, LibreWolf, Obsidian, apps
   theme.nix                   colors and font, available to every home module as `theme`
   desktops/gnome.nix          dconf settings
-  desktops/hyprland/          Hyprland, Noctalia (bar, launcher, notifications, lock, idle, wallpaper), GTK
+  desktops/hyprland/          Hyprland, Noctalia (bar, launcher, notifications, lock, idle, wallpaper), Luciole, GTK
   music/                      mpd + rmpc (YouTube search via rmpc-discover)
 ```
 
@@ -169,7 +169,7 @@ Flatpaks are managed with [nix-flatpak](https://github.com/gmodena/nix-flatpak) 
 | `Super+F` | toggle floating |
 | `Super+V` | toggle split direction |
 | `Super+L` | lock screen (Noctalia) |
-| `Super+E` | file manager (Thunar) |
+| `Super+E` | file manager (Luciole) |
 | `Super+M` | log out |
 | `Super+1…5` / `Super+Shift+1…5` | switch to / move window to workspace |
 | `Super+S` / `Super+Shift+S` | screenshot region / whole screen, to file and clipboard |
@@ -188,6 +188,11 @@ control center, OSD, lock screen, wallpaper, idle and the polkit prompt. Hyprlan
   over the Nix file. Keep what should last in `noctalia.nix`;
   `noctalia config export full` prints the merged result.
 - To debug, quit it (`pkill noctalia`) and run `noctalia` in a terminal to see its log.
+- **Luciole** (`luciole.nix`) is the file manager and the Open/Save dialog for other apps
+  (portal in `modules/nixos/desktops/hyprland.nix`). Noctalia writes its colours.
+- **Noctalia Greeter** is the login screen (greetd, set up in `modules/nixos/desktops/hyprland.nix`).
+  Noctalia copies wallpaper, colours and font to it on every change. If it ever fails to come
+  up, log in on another TTY (`Ctrl+Alt+F2`) or boot the previous generation.
 
 ## Adding a host
 

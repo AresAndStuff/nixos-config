@@ -67,7 +67,7 @@ in
         "SUPER, M, exec, uwsm stop"
         "SUPER, V, layoutmsg, togglesplit"
         "SUPER, L, exec, ${noctalia "session lock"}"
-        "SUPER, E, exec, thunar"
+        "SUPER, E, exec, luciole"
 
         "SUPER, left, movefocus, l"
         "SUPER, right, movefocus, r"
