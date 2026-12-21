@@ -65,6 +65,7 @@ in
         "SUPER, Q, killactive,"
         "SUPER, F, togglefloating,"
         "SUPER, M, exec, uwsm stop"
+        "SUPER SHIFT, M, exec, hyprctl reload && hyprctl output remove sunshine"
         "SUPER, V, layoutmsg, togglesplit"
         "SUPER, L, exec, ${noctalia "session lock"}"
         "SUPER, E, exec, luciole"
