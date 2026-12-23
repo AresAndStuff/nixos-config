@@ -29,8 +29,62 @@
     enable = true;
 
     settings = {
+      accessibility = {
+        font_scale = 1.15;
+        ui_scale = 1.15;
+      };
+      audio.colorize_icons = true;
+
+      dock = {
+        enabled = true;
+        position = "left";
+        auto_hide = true;
+        auto_hide_reveal_delay_ms = 50;
+        reserve_space = false;
+        layer = "overlay";
+        icon_size = 26;
+        magnification_scale = 1.2;
+        radius = 31;
+        radius_bottom_left = 0;
+        radius_bottom_right = 0;
+        launcher_position = "end";
+      };
+
+      hot_corners.top_right.action = "launcher";
+
+      plugins.enabled = [
+        "yuuto/calculator"
+        "notfinaldev/web-search"
+        "thepunkoff/pomodoro"
+        "dmopp/nixos-updates"
+        "ahmedhossamdev/sticky-notes"
+      ];
+
+      plugin_settings = {
+        "dmopp/nixos-updates" = {
+          flake_dir = "/home/ado/nixos-config";
+          check_interval_hours = 7;
+          details_placement = "attached";
+          terminal = "alacritty --class nixos-updates -e"; # floats via the window rule
+          update_command = ''cd ~/nixos-config && nix flake update && sudo nixos-rebuild switch --flake . ; printf '\nDone, press Enter to close'; read _'';
+        };
+        "ahmedhossamdev/sticky-notes" = {
+          font_size = 12;
+          show_count = false;
+        };
+      };
+
+      control_center.hidden_tabs = [
+        "monitor"
+        "power"
+      ];
+      lockscreen_widgets.enabled = false;
+
+      theme.wallpaper_scheme = "m3-content";
+      wallpaper.fill_mode = "stretch";
       shell = {
         polkit_agent = true; # instead of hyprpolkitagent
+        screen_time_enabled = true;
 
         # Copy wallpaper, colours and font to the login screen whenever they
         # change (no password: passwordless-sync-users in the NixOS module)
@@ -48,8 +102,11 @@
 
         # wofi: one search field and a list of apps, nothing else
         launcher = {
-          layout = "simple";
-          categories = false;
+          app_grid = true;
+          default_view = "all";
+          show_app_actions = true;
+          show_navigation_labels = false;
+          width = 700;
         };
       };
 
@@ -81,7 +138,10 @@
         font_family = "Inter";
         font_weight = 700;
 
-        start = [ "workspaces" ];
+        start = [
+          "workspaces"
+          "pomodoro"
+        ];
         center = [ "group:datetime" ];
         end = [
           "tray"
@@ -94,9 +154,13 @@
           {
             id = "datetime";
             members = [
+              "calculator"
+              "sticky-notes"
               "clock"
               "notifications"
+              "updates"
             ];
+
             opacity = 0.0;
             widget_spacing = 8;
           }
@@ -141,6 +205,19 @@
 
         # The power icon at the far right, opens the control center
         control-center.glyph = "power";
+
+        pomodoro = {
+          type = "thepunkoff/pomodoro:widget";
+          widget-glyph-main = "clock-pause";
+          widget-glyph-work = "clock-play";
+        };
+
+        calculator.type = "yuuto/calculator:bar";
+        sticky-notes.type = "ahmedhossamdev/sticky-notes:bar";
+        updates = {
+          type = "dmopp/nixos-updates:updates";
+          hide_when_up_to_date = true;
+        };
       };
 
       # Quick settings like swaync had: Wi-Fi, Bluetooth, Do Not Disturb,

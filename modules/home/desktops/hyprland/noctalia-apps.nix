@@ -69,6 +69,7 @@ let
     :root {
       --noctalia-bg: ${c "surface"};
       --noctalia-fg: ${c "on_surface"};
+      --noctalia-scheme: {{ mode }};
     }
   '';
 
@@ -156,9 +157,9 @@ in
       "zathura"
       "obsidian"
       "gnome-text-editor"
-      "prismlauncher" # once: Settings -> Appearance -> Theme "Matugen"
-      "vscode" # once: install the "NoctaliaTheme" extension and select it
-      "ungoogled-chromium" # once: chrome://extensions -> Load unpacked (path in its log line)
+      "prismlauncher"
+      "vscode"
+      "pywalfox"
     ];
 
     user = {

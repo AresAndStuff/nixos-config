@@ -106,20 +106,20 @@ in
   programs.gamemode.enable = true;
 
   home-manager.users.ado.programs.mangohud = {
-  enable = true;
-  settings = {
-    fps = true;
-    frametime = true;
-    cpu_stats = true;
-    cpu_temp = true;
-    gpu_stats = true;
-    gpu_temp = true;
-    ram = true;
-    vram = true;
-    position = "top-left";
-    toggle_hud = "Shift_R+F12"; # show/hide in game
+    enable = true;
+    settings = {
+      fps = true;
+      frametime = true;
+      cpu_stats = true;
+      cpu_temp = true;
+      gpu_stats = true;
+      gpu_temp = true;
+      ram = true;
+      vram = true;
+      position = "top-left";
+      toggle_hud = "Shift_R+F12"; # show/hide in game
+    };
   };
-};
 
   services.sunshine = {
     enable = true;
@@ -128,10 +128,15 @@ in
     openFirewall = true;
     package = pkgs.sunshine.override { cudaSupport = true; };
     settings = {
-      capture = "wlr";   # KMS only sees real monitors, not the virtual one
+      capture = "wlr"; # KMS only sees real monitors, not the virtual one
       encoder = "nvenc";
-      output_name = 0;   # the virtual screen is the only one left on
-      global_prep_cmd = builtins.toJSON [ { do = "${streamStart}"; undo = "${streamStop}"; } ];
+      output_name = 0; # the virtual screen is the only one left on
+      global_prep_cmd = builtins.toJSON [
+        {
+          do = "${streamStart}";
+          undo = "${streamStop}";
+        }
+      ];
     };
   };
 

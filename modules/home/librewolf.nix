@@ -24,10 +24,18 @@ let
       "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
       "permissions.default.shortcuts" = 2;
       "browser.tabs.firefox-view" = false;
-      "ui.systemUsesDarkTheme" = 1;
-      "layout.css.prefers-color-scheme.content-override" = 0;
-      "browser.theme.toolbar-theme" = 0;
-      "browser.theme.content-theme" = 0;
+
+      # Light/dark follows the system (Noctalia)
+      "layout.css.prefers-color-scheme.content-override" = 2; # websites follow the browser
+      "browser.theme.toolbar-theme" = 2;
+      "browser.theme.content-theme" = 2;
+
+      # RFP pins websites (and Dark Reader) to light; FPP with every RFP
+      # protection except the colour scheme lets light/dark follow the system
+      "privacy.resistFingerprinting" = false;
+      "privacy.fingerprintingProtection" = true;
+      "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
+
       "browser.compactmode.show" = true;
       "browser.uidensity" = 1;
       "browser.tabs.inTitlebar" = 1;
@@ -58,7 +66,7 @@ let
 
   mkUserChrome = bg: ''
     :root {
-      color-scheme: dark;
+      color-scheme: var(--noctalia-scheme, dark);
       /* from noctalia.css when Noctalia wrote it (desktop), else theme.nix */
       --pfl-bg: var(--noctalia-bg, ${bg});
       --pfl-fg: var(--noctalia-fg, ${theme.text});
