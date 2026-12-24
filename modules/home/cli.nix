@@ -14,6 +14,12 @@
   programs.fd.enable = true; # Modern 'find'
   programs.ripgrep.enable = true; # Modern 'grep'
 
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    config.global.hide_env_diff = true; # no long list of variables on every cd
+  };
+
   programs.starship = {
     # Modern prompt
     enable = true;

@@ -11,7 +11,7 @@
 #              tray and one "system" group on the right that opens the
 #              control center (was waybar)
 #   panels     control center drops down under the click (was swaync),
-#              plain launcher in the middle of the screen (was wofi)
+#              app-grid launcher in the middle of the screen (was wofi)
 #   fonts      Inter bold in the bar, JetBrains Mono everywhere else
 # Colours come from the wallpaper (theme below), not from theme.nix.
 #
@@ -65,6 +65,7 @@
           flake_dir = "/home/ado/nixos-config";
           check_interval_hours = 7;
           details_placement = "attached";
+          check_flatpak = false; # no Flatpaks here
           terminal = "alacritty --class nixos-updates -e"; # floats via the window rule
           update_command = ''cd ~/nixos-config && nix flake update && sudo nixos-rebuild switch --flake . ; printf '\nDone, press Enter to close'; read _'';
         };
@@ -80,8 +81,6 @@
       ];
       lockscreen_widgets.enabled = false;
 
-      theme.wallpaper_scheme = "m3-content";
-      wallpaper.fill_mode = "stretch";
       shell = {
         polkit_agent = true; # instead of hyprpolkitagent
         screen_time_enabled = true;
@@ -100,7 +99,7 @@
           launcher_position = "center";
         };
 
-        # wofi: one search field and a list of apps, nothing else
+        # app grid with every app, 700 px wide
         launcher = {
           app_grid = true;
           default_view = "all";
@@ -111,15 +110,19 @@
       };
 
       theme = {
-        mode = "dark";
+        # dark at night, light by day; the times come from [location] in
+        # the Settings window (custom sunrise/sunset), kept out of the repo
+        mode = "auto";
         # Colors generated from the wallpaper. For the old black bar, add
         # pure_black_dark = true; for a fixed palette use source = "builtin".
         source = "wallpaper";
+        wallpaper_scheme = "m3-content";
         # which apps follow these colours: noctalia-apps.nix
       };
 
       wallpaper = {
         enabled = true;
+        fill_mode = "stretch";
         default.path = "${assets}/wallpaper.png";
       };
 
