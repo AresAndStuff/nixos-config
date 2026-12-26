@@ -5,6 +5,21 @@
   ...
 }:
 
+let
+  # The first terminal attaches to the session "main" (or creates it); any
+  # further terminal gets a session of its own instead of mirroring main,
+  # which goes away when that terminal is closed.
+  tmuxStart = pkgs.writeShellScript "alacritty-tmux" ''
+    tmux=${config.programs.tmux.package}/bin/tmux
+    if ! $tmux has-session -t main 2>/dev/null; then
+      exec $tmux new-session -s main
+    elif [ "$($tmux display-message -p -t main '#{session_attached}')" = 0 ]; then
+      exec $tmux attach-session -t main
+    else
+      exec $tmux new-session \; set-option destroy-unattached on
+    fi
+  '';
+in
 {
   # agenix from the flake input, same version as on the hosts
   home.packages = [ agenix.packages.${pkgs.stdenv.hostPlatform.system}.default ];
@@ -106,6 +121,9 @@
   programs.alacritty = {
     enable = true;
     settings = {
+      # every Alacritty window starts in tmux (tmuxStart above);
+      # `alacritty -e zsh` gives a plain shell
+      terminal.shell.program = "${tmuxStart}";
       window = {
         opacity = 0.80;
         blur = true;

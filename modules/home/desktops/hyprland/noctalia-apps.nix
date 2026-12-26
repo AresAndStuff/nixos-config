@@ -198,6 +198,8 @@ in
   # Hyprland window borders
   wayland.windowManager.hyprland.extraConfig = lib.mkAfter ''
     source = ~/.config/hypr/noctalia.conf
+    # maximized window (Super+Z): border in the tertiary colour instead
+    windowrule = match:fullscreen_state_internal 1, border_color $tertiary
   '';
 
   # tmux: Noctalia's community theme after the layout in tmux.nix, so its
@@ -207,8 +209,8 @@ in
     set -g @noctalia_inactive_tabs_use_background off
     source-file -q ~/.config/tmux/themes/noctalia.conf
     set -g status-left " #[fg=#{@noctalia_primary}]#{?client_prefix,●,○}#[default] #S  "
-    set -g window-status-format " #I #W "
-    set -g window-status-current-format " #I #W "
+    set -g window-status-format " #I #W#{?window_zoomed_flag, 󰊓,} "
+    set -g window-status-current-format " #I #W#{?window_zoomed_flag, 󰊓,} "
   '';
 
   # Zathura reads noctaliarc next to its zathurarc

@@ -75,6 +75,7 @@ in
         "SUPER, right, movefocus, r"
         "SUPER, up, movefocus, u"
         "SUPER, down, movefocus, d"
+        "SUPER, Z, fullscreen, 1" # maximize, bar stays; tertiary border meanwhile
 
         "SUPER, 1, workspace, 1"
         "SUPER, 2, workspace, 2"
@@ -97,6 +98,14 @@ in
 
         "SUPER, S, exec, grim -g \"$(slurp)\" - | tee ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png | wl-copy && notify-send 'Region captured' -t 1000"
         "SUPER SHIFT, S, exec, grim - | tee ~/Pictures/Screenshots/$(date +%F_%H-%M-%S).png | wl-copy && notify-send 'Screen captured' -t 1000"
+      ];
+
+      # Super+Shift+arrows resize, like Alt+Shift+arrows for tmux panes
+      binde = [
+        "SUPER SHIFT, left, resizeactive, -40 0"
+        "SUPER SHIFT, right, resizeactive, 40 0"
+        "SUPER SHIFT, up, resizeactive, 0 -40"
+        "SUPER SHIFT, down, resizeactive, 0 40"
       ];
 
       bindm = [

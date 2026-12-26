@@ -1,60 +1,41 @@
 { pkgs, theme, ... }:
 
 let
-  # Alt+f in tmux, or `tmux-sessionizer` from any shell: fuzzy-pick a
-  # directory and jump to a session named after it, creating it if needed.
-  # One session per project, no manual `tmux new -s` bookkeeping.
-  sessionizer = pkgs.writeShellApplication {
-    name = "tmux-sessionizer";
-    runtimeInputs = with pkgs; [
-      tmux
-      fzf
-      fd
-      zoxide
-      gawk
-      coreutils
-    ];
-    text = ''
-      if [ $# -eq 1 ]; then
-        selected="$1"
-      else
-        selected=$(
-          {
-            printf '%s\n' "$HOME/nixos-config" "$HOME/nix-secrets"
-            fd --type d --max-depth 2 . "$HOME/projects" 2>/dev/null || true
-            zoxide query -l 2>/dev/null || true
-          } | awk '!seen[$0]++' \
-            | fzf --prompt="session > " --layout=reverse --border=rounded \
-                  --color="${theme.fzfColorsRuntime}"
-        ) || true
-      fi
+  # Alt+` shows this in a floating popup; any key closes it.
+  # Keep it in step with the bindings below.
+  cheatsheet = pkgs.writeText "tmux-keys.txt" ''
 
-      if [ -z "$selected" ] || [ ! -d "$selected" ]; then
-        exit 0
-      fi
+        tmux-Tasten (Alt, ohne Prefix)
 
-      name=$(basename "$selected" | tr ' .:' '___')
+        Fenster   Alt+t              neues Fenster
+                  Alt+w              Pane schließen
+                  Alt+PgUp / PgDn    vorheriges / nächstes Fenster
+                  Alt+,              Fenster umbenennen
 
-      if ! tmux has-session -t="$name" 2>/dev/null; then
-        tmux new-session -ds "$name" -c "$selected"
-      fi
+        Panes     Alt+v / Alt+s      teilen: nebeneinander / untereinander
+                  Alt+Pfeile         Pane wechseln
+                  Alt+Shift+Pfeile   Größe ändern
+                  Alt+z              maximieren (Tab zeigt 󰊓)
 
-      if [ -n "''${TMUX:-}" ]; then
-        tmux switch-client -t "$name"
-      else
-        tmux attach-session -t "$name"
-      fi
-    '';
-  };
+        Sessions  Alt+Space          Session-/Fensterbaum
+                  Alt+d              detach
+
+        Kopieren  Alt+[              Copy-Mode (oder hochscrollen)
+                  Ctrl+v             markieren, nochmal: Zeile <-> Block
+                  c                  in die Zwischenablage
+                  Esc                Copy-Mode verlassen
+
+        Prefix    Ctrl+Space, dann z. B. ? für alle tmux-Tasten
+
+        beliebige Taste schließt
+  '';
 in
 {
-  home.packages = [ sessionizer ];
-
   programs.tmux = {
     enable = true;
 
     prefix = "C-Space"; # C-b is backward-char in zsh; C-Space is free
-    baseIndex = 1; # windows start at 1, lines up with Alt+1..9
+    baseIndex = 1; # windows start at 1
     escapeTime = 0; # kill the 500ms lag after Esc
     historyLimit = 50000; # default 2000 is nothing
     keyMode = "vi";
@@ -97,8 +78,9 @@ in
       set -g status-left-length 30
       set -g status-right ""
       set -g window-status-separator ""
-      set -g window-status-format " #[fg=${theme.muted}]#I #W "
-      set -g window-status-current-format " #[fg=${theme.accent},bold]#I #W "
+      # 󰊓 after the name while a pane is zoomed (Alt+z)
+      set -g window-status-format " #[fg=${theme.muted}]#I #W#{?window_zoomed_flag, 󰊓,} "
+      set -g window-status-current-format " #[fg=${theme.accent},bold]#I #W#{?window_zoomed_flag, 󰊓,} "
       set -g pane-border-style "fg=${theme.surfaceAlt}"
       set -g pane-active-border-style "fg=${theme.accent}"
       set -g message-style "bg=${theme.surface},fg=${theme.text}"
@@ -108,46 +90,43 @@ in
       # ── windows (Alt, no prefix) ───────────────────────────────────
       bind-key -n M-t new-window -c "#{pane_current_path}"
       bind-key -n M-w kill-pane              # last pane closes the window
-      bind-key -n M-Left  previous-window
-      bind-key -n M-Right next-window
-      bind-key -n M-1 select-window -t 1
-      bind-key -n M-2 select-window -t 2
-      bind-key -n M-3 select-window -t 3
-      bind-key -n M-4 select-window -t 4
-      bind-key -n M-5 select-window -t 5
-      bind-key -n M-6 select-window -t 6
-      bind-key -n M-7 select-window -t 7
-      bind-key -n M-8 select-window -t 8
-      bind-key -n M-9 select-window -t 9
+      bind-key -n M-PPage previous-window    # Alt+PgUp
+      bind-key -n M-NPage next-window        # Alt+PgDn
+      bind-key -n M-, command-prompt -I "#W" "rename-window '%%'"
 
-      # ── panes ──────────────────────────────────────────────────────
+      # ── panes: arrows like Super+arrows in Hyprland ────────────────
       bind-key -n M-v split-window -h -c "#{pane_current_path}"
       bind-key -n M-s split-window -v -c "#{pane_current_path}"
-      bind-key -n M-h select-pane -L
-      bind-key -n M-j select-pane -D
-      bind-key -n M-k select-pane -U
-      bind-key -n M-l select-pane -R
-      bind-key -n M-H resize-pane -L 5
-      bind-key -n M-J resize-pane -D 5
-      bind-key -n M-K resize-pane -U 5
-      bind-key -n M-L resize-pane -R 5
-      bind-key -n M-z resize-pane -Z
-      bind-key -n M-Space next-layout
+      bind-key -n M-Left  select-pane -L
+      bind-key -n M-Down  select-pane -D
+      bind-key -n M-Up    select-pane -U
+      bind-key -n M-Right select-pane -R
+      bind-key -n M-S-Left  resize-pane -L 5
+      bind-key -n M-S-Down  resize-pane -D 5
+      bind-key -n M-S-Up    resize-pane -U 5
+      bind-key -n M-S-Right resize-pane -R 5
+      bind-key -n M-z resize-pane -Z         # zoom; the tab shows 󰊓 meanwhile
+
+      # ── help ───────────────────────────────────────────────────────
+      bind-key -n M-` display-popup -E -w 64 -h 34 -T " Tasten " \
+        "${pkgs.bash}/bin/bash -c 'cat ${cheatsheet}; read -rsn1'"
 
       # ── sessions ───────────────────────────────────────────────────
-      bind-key -n M-f display-popup -E -w 60% -h 60% "tmux-sessionizer"
-      bind-key -n M-o choose-tree -Zs
+      bind-key -n M-Space choose-tree -Zs
       bind-key -n M-d detach-client
 
       # ── copy mode ──────────────────────────────────────────────────
-      bind-key -n M-Up copy-mode -u
-      bind-key -T copy-mode-vi v send-keys -X begin-selection
-      bind-key -T copy-mode-vi C-v send-keys -X rectangle-toggle
-      bind-key -T copy-mode-vi y \
+      # Alt+[ (or scroll up) enters it. Ctrl+v starts a selection, pressing
+      # it again switches between line and block selection; c copies, Esc
+      # leaves. Dragging with the mouse only selects, c copies.
+      bind-key -n M-[ copy-mode
+      unbind -T copy-mode-vi v
+      bind-key -T copy-mode-vi C-v if-shell -F "#{selection_present}" \
+        "send-keys -X rectangle-toggle" "send-keys -X begin-selection"
+      bind-key -T copy-mode-vi c \
         send-keys -X copy-pipe-and-cancel "${pkgs.wl-clipboard}/bin/wl-copy"
       bind-key -T copy-mode-vi Escape send-keys -X cancel
-      bind-key -T copy-mode-vi MouseDragEnd1Pane \
-        send-keys -X copy-pipe-no-clear "${pkgs.wl-clipboard}/bin/wl-copy"
+      unbind -T copy-mode-vi MouseDragEnd1Pane
 
       # ── mouse ──────────────────────────────────────────────────────
       # wheel scrolling is tmux's default since 3.1, only the right-click
@@ -155,10 +134,6 @@ in
       unbind -n MouseDown3Pane
       unbind -n MouseDown3Status
       unbind -n MouseDown3StatusLeft
-
-      # ── misc ───────────────────────────────────────────────────────
-      bind-key R source-file ~/.config/tmux/tmux.conf \; display "reloaded"
-      bind-key -n M-, command-prompt -I "#W" "rename-window '%%'"
     '';
   };
 }
