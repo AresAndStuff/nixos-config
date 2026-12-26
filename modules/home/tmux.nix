@@ -22,7 +22,7 @@ let
 
         Kopieren  Alt+[              Copy-Mode (oder hochscrollen)
                   Ctrl+v             markieren, nochmal: Zeile <-> Block
-                  c                  in die Zwischenablage
+                  Ctrl+c             in die Zwischenablage
                   Esc                Copy-Mode verlassen
 
         Prefix    Ctrl+Space, dann z. B. ? für alle tmux-Tasten
@@ -117,13 +117,13 @@ in
 
       # ── copy mode ──────────────────────────────────────────────────
       # Alt+[ (or scroll up) enters it. Ctrl+v starts a selection, pressing
-      # it again switches between line and block selection; c copies, Esc
-      # leaves. Dragging with the mouse only selects, c copies.
+      # it again switches between line and block selection; Ctrl+c copies, Esc
+      # leaves. Dragging with the mouse only selects, Ctrl+c copies.
       bind-key -n M-[ copy-mode
       unbind -T copy-mode-vi v
       bind-key -T copy-mode-vi C-v if-shell -F "#{selection_present}" \
         "send-keys -X rectangle-toggle" "send-keys -X begin-selection"
-      bind-key -T copy-mode-vi c \
+      bind-key -T copy-mode-vi C-c \
         send-keys -X copy-pipe-and-cancel "${pkgs.wl-clipboard}/bin/wl-copy"
       bind-key -T copy-mode-vi Escape send-keys -X cancel
       unbind -T copy-mode-vi MouseDragEnd1Pane

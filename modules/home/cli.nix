@@ -19,10 +19,34 @@ let
       exec $tmux new-session \; set-option destroy-unattached on
     fi
   '';
+
+  # cbox: start the claude-box VM if needed, wait for SSH (5 x 3 s), then
+  # straight into its nix-shell
+  cbox = pkgs.writeShellScriptBin "cbox" ''
+    virsh() { ${pkgs.libvirt}/bin/virsh -c qemu:///system "$@"; }
+
+    virsh start claude-box >/dev/null 2>&1 || true   # already running is fine
+
+    for i in 1 2 3 4 5; do
+      ip=$(virsh domifaddr claude-box | ${pkgs.gawk}/bin/awk '/ipv4/ { sub(/\/.*/, "", $4); print $4 }')
+      if [ -n "$ip" ] && timeout 3 ${pkgs.bash}/bin/bash -c "</dev/tcp/$ip/22" 2>/dev/null; then
+        # login shell, so ~/.profile puts Nix on the PATH
+        exec ${pkgs.openssh}/bin/ssh -t "claude@$ip" "sh -lc 'cd ~/claude-box && exec nix-shell'"
+      fi
+      echo "waiting for claude-box ($i/5) ..."
+      sleep 3
+    done
+
+    echo "claude-box doesn't answer on SSH; is it running? virsh -c qemu:///system list --all" >&2
+    exit 1
+  '';
 in
 {
   # agenix from the flake input, same version as on the hosts
-  home.packages = [ agenix.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+  home.packages = [
+    agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+    cbox
+  ];
 
   programs.zoxide.enable = true; # Smarter 'cd'
   programs.bat.enable = true; # Modern 'cat'
@@ -98,6 +122,8 @@ in
       #server
       hrs = "nixos-rebuild switch --flake $FLAKE#nix-hs --target-host hs --sudo --ask-sudo-password";
       hrt = "nixos-rebuild test   --flake $FLAKE#nix-hs --target-host hs --sudo --ask-sudo-password";
+      # claude-box VM
+      cbox-stop = "virsh -c qemu:///system shutdown claude-box";
     };
 
     initContent = ''
