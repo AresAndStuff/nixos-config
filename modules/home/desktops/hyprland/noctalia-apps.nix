@@ -3,6 +3,7 @@
   lib,
   pkgs,
   theme,
+  noctalia-templates,
   ...
 }:
 
@@ -33,20 +34,6 @@ let
   c = role: "{{ colors.${role}.default.hex }}";
 
   # ── own templates ──────────────────────────────────────────────────────
-
-  # tmux: only the colours, the layout stays in tmux.nix
-  tmuxTemplate = pkgs.writeText "tmux-noctalia.conf" ''
-    # Written by Noctalia (noctalia-apps.nix): colours for tmux.nix's layout
-    set -g status-style "bg=default,fg=${c "on_surface_variant"}"
-    set -g status-left " #[fg=${c "primary"}]#{?client_prefix,●,○} #S  "
-    set -g window-status-format " #[fg=${c "outline"}]#I #W "
-    set -g window-status-current-format " #[fg=${c "primary"},bold]#I #W "
-    set -g pane-border-style "fg=${c "outline_variant"}"
-    set -g pane-active-border-style "fg=${c "primary"}"
-    set -g message-style "bg=${c "surface_container"},fg=${c "on_surface"}"
-    set -g mode-style "bg=${c "surface_container_high"},fg=${c "on_surface"}"
-    set -g copy-mode-match-style "bg=${c "primary"},fg=${c "on_primary"}"
-  '';
 
   # fzf --color value for tmux-sessionizer and rmpc-discover (theme.nix
   # reads it, with the old colours as fallback)
@@ -163,10 +150,13 @@ in
     ];
 
     user = {
+      # The community tmux theme, taken as a file instead of through
+      # community_ids: its own script would try to append a line to the
+      # read-only tmux.conf. The include is added below instead.
       tmux = {
-        input_path = "${tmuxTemplate}";
-        output_path = "$XDG_CONFIG_HOME/tmux/noctalia.conf";
-        post_hook = ''tmux source-file -q "$HOME/.config/tmux/noctalia.conf" 2>/dev/null || true'';
+        input_path = "${noctalia-templates}/tmux/tmux.conf";
+        output_path = "$XDG_CONFIG_HOME/tmux/themes/noctalia.conf";
+        post_hook = ''tmux source-file -q "$HOME/.config/tmux/themes/noctalia.conf" 2>/dev/null || true'';
       };
       fzf = {
         input_path = "${fzfTemplate}";
@@ -210,9 +200,15 @@ in
     source = ~/.config/hypr/noctalia.conf
   '';
 
-  # tmux: after the layout in tmux.nix, so these colours win
+  # tmux: Noctalia's community theme after the layout in tmux.nix, so its
+  # styles win; then tmux.nix's formats without their fixed colours, so the
+  # theme's tab styles show
   programs.tmux.extraConfig = lib.mkAfter ''
-    source-file -q ~/.config/tmux/noctalia.conf
+    set -g @noctalia_inactive_tabs_use_background off
+    source-file -q ~/.config/tmux/themes/noctalia.conf
+    set -g status-left " #[fg=#{@noctalia_primary}]#{?client_prefix,●,○}#[default] #S  "
+    set -g window-status-format " #I #W "
+    set -g window-status-current-format " #I #W "
   '';
 
   # Zathura reads noctaliarc next to its zathurarc

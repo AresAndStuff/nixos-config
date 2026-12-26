@@ -22,9 +22,11 @@
   # Away from home it is reached through the VPN (laptop allowed-ips).
   networking.hosts.${lan.hs.ip} = [ "vault.${lan.domain}" ];
 
+  # US layout with umlauts on Right Alt (AltGr): AltGr+q ä, AltGr+p ö,
+  # AltGr+y ü, AltGr+s ß, with Shift for capitals. Everything else is plain US.
   services.xserver.xkb = {
     layout = "us";
-    variant = "";
+    variant = "altgr-intl";
   };
 
   security.rtkit.enable = true;

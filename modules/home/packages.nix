@@ -1,18 +1,28 @@
-{ pkgs, ... }:
+{ pkgs, nixpkgs-unstable, ... }:
 
-# VLC is added per host (scaled on the desktop, plain on the laptop).
+let
+  # only for packages 26.05 doesn't have yet
+  unstable = nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+in
 {
-  home.packages = with pkgs; [
-    vscodium
-    fastfetch
-    discord
-    libreoffice
-    anki
-    ungoogled-chromium
-    pdfarranger
-    scrcpy
-    android-tools
-    nixfmt
-    nixfmt-tree
-  ];
+  home.packages =
+    (with pkgs; [
+      vscodium
+      fastfetch
+      discord
+      libreoffice
+      anki
+      ungoogled-chromium
+      pdfarranger
+      scrcpy
+      android-tools
+      nixfmt
+      nixfmt-tree
+    ])
+    ++ (with unstable; [
+      cadcraft
+      photocraft
+      wordcraft
+      deckcraft
+    ]);
 }

@@ -8,6 +8,7 @@
     ../../modules/nixos/hardware/nvidia.nix
     ../../modules/nixos/desktops/hyprland.nix
     ../../modules/nixos/gaming.nix
+    ../../modules/nixos/vms.nix
   ];
 
   networking.hostName = "nix-desktop";

@@ -51,6 +51,7 @@ in
 
       input = {
         kb_layout = "us";
+        kb_variant = "altgr-intl"; # umlauts on AltGr, see workstation/default.nix
         follow_mouse = 1;
       };
 

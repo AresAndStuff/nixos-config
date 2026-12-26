@@ -36,6 +36,7 @@ in
       session.default = "hyprland-uwsm";
       user.default = "ado"; # straight to the password field
       keyboard.layout = "us";
+      keyboard.variant = "altgr-intl"; # same as the session
       cursor = {
         theme = "Adwaita";
         size = 24;

@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -30,6 +31,11 @@
     # cachix branches for the same reason
     luciole.url = "github:noctalia-dev/luciole/cachix";
     noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter/cachix";
+    # Noctalia's community templates, read at build time (tmux in noctalia-apps.nix)
+    noctalia-templates = {
+      url = "github:noctalia-dev/community-templates";
+      flake = false;
+    };
 
     mysecrets = {
       # git+file only sees committed files: commit new .age files in the

@@ -1,4 +1,4 @@
-{ theme, ... }:
+{ lib, theme, ... }:
 
 {
   dconf.settings = {
@@ -6,6 +6,11 @@
       color-scheme = "prefer-dark";
       monospace-font-name = "${theme.font} 11";
       clock-show-weekday = true;
+    };
+
+    # US with umlauts on AltGr, as on the desktop (workstation/default.nix)
+    "org/gnome/desktop/input-sources" = {
+      sources = [ (lib.hm.gvariant.mkTuple [ "xkb" "us+altgr-intl" ]) ];
     };
 
     "org/gnome/desktop/wm/preferences" = {
